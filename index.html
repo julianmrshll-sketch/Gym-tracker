@@ -145,13 +145,27 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 
 
 
-/* Exercise demonstrations */
-.exercise-demo{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:10px;padding:9px 10px;margin:0 0 12px}
-.demo-art{width:104px;height:76px;flex:0 0 104px;display:flex;align-items:center;justify-content:center;background:#111116;border-radius:8px;overflow:hidden}
-.demo-art svg{width:100%;height:100%}
-.demo-caption{font-size:10px;line-height:1.45;color:var(--text-sec)}
-.demo-caption:before{content:'FORM CUE';display:block;font-size:8px;letter-spacing:.09em;color:var(--accent);margin-bottom:4px;font-weight:600}
-@media(max-width:360px){.exercise-demo{gap:8px}.demo-art{width:88px;flex-basis:88px}}
+/* Customise */
+.day-tab.add-tab{border-style:dashed;border-color:var(--accent);color:var(--accent)}
+.card-right{display:flex;gap:6px;align-items:center}
+.ex-mini{background:transparent;border:1px solid var(--border);cursor:pointer;font-size:11px;color:var(--text-sec);font-family:'DM Sans',sans-serif;padding:3px 9px;border-radius:var(--radius-sm)}
+.ex-mini:active{background:var(--surface2)}
+.add-row{display:flex;gap:8px;margin-top:14px}
+.add-ex-btn{flex:1;padding:13px;background:transparent;border:1px dashed rgba(200,241,53,.45);border-radius:var(--radius);color:var(--accent);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer}
+.add-ex-btn:active{background:var(--accent-dim)}
+.empty-day{font-size:13px;color:var(--text-dim);text-align:center;padding:24px 0 6px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:300}
+.modal-card{background:var(--surface);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:20px 20px 28px;border-radius:16px 16px 0 0;border:1px solid var(--border)}
+.modal-card h3{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.04em;color:var(--accent);font-weight:400;margin-bottom:6px}
+.modal-card label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin:14px 0 5px}
+.modal-card input,.modal-card select{width:100%;background:var(--surface2);border:1px solid transparent;border-radius:var(--radius-sm);padding:11px 12px;color:var(--text);font-size:16px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:6px}
+.modal-card input:focus,.modal-card select:focus{border-color:rgba(200,241,53,.5)}
+.m-reps{display:flex;flex-wrap:wrap;gap:6px}
+.m-reps input{width:62px;text-align:center;margin:0;padding:10px 4px}
+.m-row{display:flex;gap:8px;margin-top:18px}
+.m-btn{flex:1;padding:12px 6px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-sec);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer}
+.m-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:500}
+.m-btn.danger{color:var(--red);border-color:rgba(255,90,90,.4)}
 </style>
 </head>
 <body>
@@ -179,32 +193,32 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 <script>
 const WEEKS=10, INC={barbell:10,machine:5,dumbbell:2,cable:2}, SK='ppl10_v2';
 
-const DAYS=[
+let DAYS=[
 {id:'day1',short:'Push',muscle:'Push Day',sections:[
 {name:'Chest & Shoulders',exercises:[
-{id:'militarypress',name:'Military Press (Overhead Press)',sets:5,repsArr:[5,5,5,5,5],base:0,eq:'barbell',rest:'1–2 min',art:'overhead'},
-{id:'dbbench',name:'Dumbbell Bench Press',sets:3,repsArr:[5,5,5],base:0,eq:'dumbbell',rest:'1–2 min',art:'bench'},
-{id:'tricepdip',name:'Tricep Dip',sets:3,repsArr:[8,8,8],base:0,eq:'bodyweight',bw:true,rest:'1–2 min',art:'dip'},
-{id:'lateralraise',name:'Lateral Raise',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min',art:'raise'},
-{id:'lyingdbextension',name:'Lying Dumbbell Extension',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min',art:'lyingext'},
-{id:'triceppushdown',name:'Tricep Pushdown',sets:3,repsArr:[8,8,8],base:0,eq:'cable',rest:'1–2 min',art:'pushdown'}]}]},
+{id:'militarypress',name:'Military Press (Overhead Press)',sets:5,repsArr:[5,5,5,5,5],base:0,eq:'barbell',rest:'1–2 min'},
+{id:'dbbench',name:'Dumbbell Bench Press',sets:3,repsArr:[5,5,5],base:0,eq:'dumbbell',rest:'1–2 min'},
+{id:'tricepdip',name:'Tricep Dip',sets:3,repsArr:[8,8,8],base:0,eq:'bodyweight',bw:true,rest:'1–2 min'},
+{id:'lateralraise',name:'Lateral Raise',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min'},
+{id:'lyingdbextension',name:'Lying Dumbbell Extension',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min'},
+{id:'triceppushdown',name:'Tricep Pushdown',sets:3,repsArr:[8,8,8],base:0,eq:'cable',rest:'1–2 min'}]}]},
 {id:'day2',short:'Pull',muscle:'Pull Day',sections:[
 {name:'Back & Traps',exercises:[
-{id:'pullup',name:'Pull Up (or Lat Pulldown)',sets:5,repsArr:[5,5,5,5,5],base:0,eq:'machine',rest:'1–2 min',art:'pulldown',note:'Use lat pulldown if you cannot yet complete controlled pull-ups.'},
-{id:'bentrow',name:'Bent-Over Barbell Row',sets:3,repsArr:[5,5,5],base:0,eq:'barbell',rest:'1–2 min',art:'row'},
-{id:'tbarrow',name:'T-Bar Row',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min',art:'tbar'},
-{id:'dbshrug',name:'Dumbbell Shrug',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min',art:'shrug'}]},
+{id:'pullup',name:'Pull Up (or Lat Pulldown)',sets:5,repsArr:[5,5,5,5,5],base:0,eq:'machine',rest:'1–2 min',note:'Use lat pulldown if you cannot yet complete controlled pull-ups.'},
+{id:'bentrow',name:'Bent-Over Barbell Row',sets:3,repsArr:[5,5,5],base:0,eq:'barbell',rest:'1–2 min'},
+{id:'tbarrow',name:'T-Bar Row',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min'},
+{id:'dbshrug',name:'Dumbbell Shrug',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min'}]},
 {name:'Biceps',exercises:[
-{id:'preachercurl',name:'Preacher Curl',sets:3,repsArr:[8,8,8],base:0,eq:'barbell',rest:'1–2 min',art:'preacher'},
-{id:'hammercurl',name:'Hammer Curl',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min',art:'hammer'}]}]},
+{id:'preachercurl',name:'Preacher Curl',sets:3,repsArr:[8,8,8],base:0,eq:'barbell',rest:'1–2 min'},
+{id:'hammercurl',name:'Hammer Curl',sets:3,repsArr:[8,8,8],base:0,eq:'dumbbell',rest:'1–2 min'}]}]},
 {id:'day3',short:'Legs',muscle:'Leg Day',sections:[
 {name:'Legs',exercises:[
-{id:'squat',name:'Barbell Squat',sets:5,repsArr:[5,5,5,5,5],base:0,eq:'barbell',rest:'1–2 min',art:'squat'},
-{id:'deadlift',name:'Deadlift',sets:3,repsArr:[5,5,5],base:0,eq:'barbell',rest:'1–2 min',art:'deadlift'},
-{id:'legpress',name:'Leg Press',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min',art:'legpress'},
-{id:'lyingcurl',name:'Lying Leg Curl',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min',art:'legcurl'},
-{id:'legextension',name:'Leg Extension',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min',art:'legextension'},
-{id:'seatedcalf',name:'Seated Calf Raise',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min',art:'calf'}]}]}
+{id:'squat',name:'Barbell Squat',sets:5,repsArr:[5,5,5,5,5],base:0,eq:'barbell',rest:'1–2 min'},
+{id:'deadlift',name:'Deadlift',sets:3,repsArr:[5,5,5],base:0,eq:'barbell',rest:'1–2 min'},
+{id:'legpress',name:'Leg Press',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min'},
+{id:'lyingcurl',name:'Lying Leg Curl',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min'},
+{id:'legextension',name:'Leg Extension',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min'},
+{id:'seatedcalf',name:'Seated Calf Raise',sets:3,repsArr:[8,8,8],base:0,eq:'machine',rest:'1–2 min'}]}]}
 ];
 
 let week=1, dayId='day1', mainView='workout', saved={}, skippedDays={}, skippedEx={}, bmiLog=[];
@@ -219,10 +233,11 @@ function load(){
     week=Math.min(WEEKS,Math.max(1,d.week||1)); dayId=d.dayId||'day1'; mainView=['workout','progress','bmi'].includes(d.mainView)?d.mainView:'workout';
     saved=d.saved||{}; skippedDays=d.skippedDays||{}; skippedEx=d.skippedEx||{};
     bmiLog=d.bmiLog||[];
+    if(Array.isArray(d.days)&&d.days.length)DAYS=d.days;
   }catch(e){}
 }
 function persist(){
-  try{localStorage.setItem(SK,JSON.stringify({week,dayId,mainView,saved,skippedDays,skippedEx,bmiLog}))}catch(e){}
+  try{localStorage.setItem(SK,JSON.stringify({week,dayId,mainView,saved,skippedDays,skippedEx,bmiLog,days:DAYS}))}catch(e){}
 }
 
 /* ── DATA HELPERS ── */
@@ -231,7 +246,7 @@ function autoWeights(ex,w){
   const weekOne=saved[1]&&saved[1][ex.id]&&saved[1][ex.id].weights;
   const startWeight=weekOne&&weekOne.length?Number(weekOne[0]):ex.base;
   if(!startWeight)return ex.repsArr.map(()=>0);
-  const b=startWeight+(INC[ex.eq]||0)*Math.floor((w-1)/2);
+  const b=startWeight+(ex.inc!=null?ex.inc:(INC[ex.eq]||0))*Math.floor((w-1)/2);
   return ex.repsArr.map(()=>b);
 }
 function getSetWeights(ex,w){return(saved[w]&&saved[w][ex.id]&&saved[w][ex.id].weights)||autoWeights(ex,w)}
@@ -379,56 +394,9 @@ function makeLineChart(dataPoints,color,h,skipFlags){
 }
 
 
-function exerciseArt(type){
- const start='<svg viewBox="0 0 120 82" role="img" aria-label="Schematic exercise illustration" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#e8e8e8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">';
- const shapes={
- overhead:'<circle cx="58" cy="18" r="6"/><path d="M58 25v24m0-16L37 8m21 25L79 8M58 49L43 70m15-21l15 21M27 7h20m26 0h20"/>',
- bench:'<path d="M18 54h84M28 50v9m64-9v9"/><circle cx="54" cy="29" r="6"/><path d="M48 35l-8 13 24 3m-24-3l-8 8m32-8l13 8M43 48l-5 10m26-7l8 7M34 20h16m24 0h16"/>',
- dip:'<path d="M23 48h74M30 45v8m60-8v8"/><circle cx="58" cy="21" r="6"/><path d="M58 27l-4 18m0-10L38 45m16-10l17 10m-17 0l-12 18m12-18l17 18"/>',
- raise:'<circle cx="59" cy="19" r="6"/><path d="M59 26v25m0-17L31 30m28 4l29-4M59 51L46 72m13-21l13 21"/>',
- lyingext:'<path d="M15 57h90"/><circle cx="39" cy="45" r="6"/><path d="M45 47l25 4 15-3m-40-1l-9 10m35-6l10-17m-1 0l8-8"/>',
- pushdown:'<path d="M82 8v42m-8-42h16"/><circle cx="48" cy="20" r="6"/><path d="M48 27v24m0-16l24 5m-24-5l-12 14m12 2L39 72m9-21l15 21m9-23l8 10"/>',
- pulldown:'<path d="M23 9h74M60 9v14m-25 0h50"/><circle cx="60" cy="35" r="6"/><path d="M60 41v17m0-12L37 23m23 23l23-23m-23 12L44 57m16 1l16 14"/>',
- row:'<circle cx="46" cy="22" r="6"/><path d="M50 28l20 15 18 1m-38-16l-13 20m33-5l-8 23m8-23l19 18M31 62h65"/>',
- tbar:'<path d="M20 68L80 16m-60 52h-8m68-56h12"/><circle cx="47" cy="23" r="6"/><path d="M51 29l18 14 18 2m-36-16L38 51m31-8l-8 20m8-20l17 18"/>',
- shrug:'<circle cx="59" cy="18" r="6"/><path d="M59 25v27m0-16L35 39m24-3l24 3M59 52L46 72m13-20l13 20"/>',
- preacher:'<path d="M25 49h70l-10 12H35z"/><circle cx="55" cy="18" r="6"/><path d="M55 25v17m0-12l18 10m-18-10L42 39m13 3l10 13m-10-13l-9 13"/>',
- hammer:'<circle cx="59" cy="18" r="6"/><path d="M59 25v27m0-16L42 43m17-7l17 7M59 52L46 72m13-20l13 20"/>',
- squat:'<circle cx="60" cy="15" r="6"/><path d="M60 22l-2 19m-1-15l-20-5m20 5l20-5m-19 20l-17 12-4 18m21-30l19 12 5 18M32 18h56"/>',
- deadlift:'<circle cx="47" cy="17" r="6"/><path d="M51 23l19 19m-19-19L36 44m34-2l15 15m-15-15l-9 22m-25-20l-6 19m-9 0h78M22 59h76"/>',
- legpress:'<path d="M20 15l50 0 20 50H30z"/><circle cx="44" cy="39" r="6"/><path d="M49 43l18 9m-18-9l-8 16m26-7l15-20m-15 20l-4 12"/>',
- legcurl:'<path d="M18 57h85M28 52v10"/><circle cx="42" cy="37" r="6"/><path d="M48 39l25 8 15-7m-40-1l-8 14m33-6l10 11m5-20l5-8"/>',
- legextension:'<path d="M25 20h60v8H25zM35 28v28m0 0h45"/><circle cx="51" cy="23" r="5"/><path d="M51 29l8 20m0 0l22 0m-22 0l-4 15"/>',
- calf:'<path d="M27 64h66M35 60v8m46-8v8"/><circle cx="58" cy="16" r="6"/><path d="M58 23v25m0-17l-14 10m14-10l14 10m-14 7l-10 15m10-15l10 15"/>'
- };
- return start+(shapes[type]||shapes.overhead)+'</g><path d="M100 10l-5 8h10z" fill="#c8f135"/></svg>';
-}
-function exerciseCue(type){
- const cues={
- overhead:'Press the bar overhead, keeping your core braced and ribs down.',
- bench:'Lower dumbbells under control to chest level, then press up.',
- dip:'Bend elbows to lower your body, then press back up with control.',
- raise:'Lift dumbbells out to the sides with soft elbows; avoid swinging.',
- lyingext:'Keep upper arms steady; bend elbows to lower beside your head, then extend.',
- pushdown:'Keep elbows tucked at your sides and straighten arms against the cable.',
- pulldown:'Pull toward your upper chest, driving elbows down; control the return.',
- row:'Hinge at the hips, keep your back neutral, and pull toward your lower ribs.',
- tbar:'Brace your torso and pull the handle toward your waist.',
- shrug:'Raise shoulders toward your ears, pause, then lower slowly.',
- preacher:'Keep upper arms supported on the pad and curl without rocking.',
- hammer:'Keep palms facing each other and curl without swinging.',
- squat:'Sit hips down between your knees, keep heels grounded, then stand tall.',
- deadlift:'Hinge at the hips, keep the bar close, brace, and stand by driving through the floor.',
- legpress:'Lower the platform comfortably, then press without locking knees.',
- legcurl:'Curl heels toward your glutes while keeping hips against the pad.',
- legextension:'Extend knees smoothly, pause briefly, then lower under control.',
- calf:'Raise heels, pause, then lower through a comfortable full range.'
- };
- return cues[type]||'Use a controlled movement and avoid swinging.';
-}
-
 /* ── RENDER ── */
 function render(){
+  if(!DAYS.find(d=>d.id===dayId))dayId=DAYS[0].id;
   document.getElementById('week-label').textContent='WEEK '+week;
   document.getElementById('progress-fill').style.width=((week/WEEKS)*100)+'%';
   document.getElementById('week-pct').textContent='Wk '+week+'/'+WEEKS;
@@ -452,14 +420,15 @@ function renderWorkout(){
     btn.textContent=d.short+(dSkipped?' ✕':'');
     btn.onclick=()=>switchDay(d.id);tabsEl.appendChild(btn);
   });
+  const addTab=document.createElement('button');addTab.className='day-tab add-tab';addTab.textContent='＋ Day';addTab.onclick=addDayModal;tabsEl.appendChild(addTab);
 
   const day=DAYS.find(d=>d.id===dayId);
   const dSkipped=isDaySkipped(week,dayId);
   let html='<div class="week-stat-row">';
-  html+='<div class="stat-card"><div class="stat-label">Today\'s session</div><div class="stat-value">'+day.muscle+'</div><div class="stat-sub">'+day.sections.reduce((a,s)=>a+s.exercises.length,0)+' exercises</div></div>';
+  html+='<div class="stat-card"><div class="stat-label">Today\'s session</div><div class="stat-value">'+esc(day.muscle)+'</div><div class="stat-sub">'+day.sections.reduce((a,s)=>a+s.exercises.length,0)+' exercises</div></div>';
   html+='<div class="stat-card"><div class="stat-label">Auto progression</div><div class="stat-value">+10/+5/+2</div><div class="stat-sub">kg every 2 weeks · enter starting weights</div></div>';
   html+='</div>';
-  html+='<div class="ex-note" style="margin:0 0 14px;font-style:normal;line-height:1.5">Starting weights are not specified in the PDF. Enter your own working weights in Week 1. Automatic increases remain +10 kg (barbell), +5 kg (machine) and +2 kg (dumbbell/cable) every 2 weeks.</div>';
+  html+='<div class="ex-note" style="margin:0 0 14px;font-style:normal;line-height:1.5">Enter your own working weights in Week 1. Weights then increase automatically every 2 weeks: +10 kg barbell, +5 kg machine, +2 kg dumbbell/cable (you can set a custom increase per exercise with ✎ Edit).</div>';
 
   html+='<div class="skip-all-bar'+(dSkipped?' is-skipped':'')+'">';
   if(dSkipped){
@@ -472,8 +441,9 @@ function renderWorkout(){
   html+='</div>';
 
   if(!dSkipped){
+    if(!day.sections.length)html+='<div class="empty-day">No exercises yet — add your first one below.</div>';
     day.sections.forEach(sec=>{
-      html+='<div class="section-head">'+sec.name+'</div>';
+      html+='<div class="section-head">'+esc(sec.name)+'</div>';
       sec.exercises.forEach(ex=>{
         const exSkipped=isExSkipped(week,dayId,ex.id);
         const mod=!exSkipped&&isModified(ex,week);
@@ -485,8 +455,7 @@ function renderWorkout(){
         else if(diff!==null)badges=diff>0?'<span class="ex-badge badge-up">+'+diff+'kg</span>':'<span class="ex-badge badge-same">no change</span>';
 
         html+='<div class="ex-card'+(exSkipped?' skipped':mod?' overridden':'')+'" id="card_'+ex.id+'">';
-        html+='<div class="ex-header"><div><div class="ex-name">'+ex.name+'</div>'+(ex.note?'<div class="ex-note">'+ex.note+'</div>':'')+'<div class="ex-note">Rest: '+(ex.rest||'1–2 min')+'</div></div><div class="ex-badges">'+badges+'</div></div>';
-        html+='<div class="exercise-demo"><div class="demo-art">'+exerciseArt(ex.art)+'</div><div class="demo-caption">'+exerciseCue(ex.art)+'</div></div>';
+        html+='<div class="ex-header"><div><div class="ex-name">'+esc(ex.name)+'</div>'+(ex.note?'<div class="ex-note">'+esc(ex.note)+'</div>':'')+'<div class="ex-note">Rest: '+esc(ex.rest||'1–2 min')+'</div></div><div class="ex-badges">'+badges+'</div></div>';
 
         if(!exSkipped){
           html+='<table class="set-table"><thead><tr><th class="th-left">Set</th>';
@@ -509,13 +478,14 @@ function renderWorkout(){
 
         html+='<div class="card-actions">';
         html+='<button class="reset-btn'+(mod?'':' hidden')+'" id="rb_'+ex.id+'" onclick="resetEx(\''+ex.id+'\')" >↺ reset</button>';
-        html+='<button class="ex-skip-btn'+(exSkipped?' is-skipped':'')+'" onclick="skipEx(\''+ex.id+'\')">'+(exSkipped?'↺ Undo skip':'Skip exercise')+'</button>';
+        html+='<div class="card-right"><button class="ex-mini" onclick="moveEx(\''+ex.id+'\',-1)">↑</button><button class="ex-mini" onclick="moveEx(\''+ex.id+'\',1)">↓</button><button class="ex-mini" onclick="exModal(\''+ex.id+'\')">✎ Edit</button><button class="ex-skip-btn'+(exSkipped?' is-skipped':'')+'" onclick="skipEx(\''+ex.id+'\')">'+(exSkipped?'↺ Undo skip':'Skip')+'</button></div>';
         html+='</div>';
         html+='</div>';
       });
     });
   }
 
+  html+='<div class="add-row"><button class="add-ex-btn" onclick="exModal()">＋ Add exercise</button><button class="add-ex-btn" onclick="editDayModal()">✎ Edit day</button></div>';
   html+='<button class="reset-week-btn" onclick="resetWeek()">Reset all week '+week+' overrides</button>';
   document.getElementById('content').innerHTML=html;
 }
@@ -528,7 +498,7 @@ function renderProgress(){
     for(let w=1;w<=week;w++){vols.push(totalDayVolume(day,w));skipFlags.push(isDaySkipped(w,day.id));}
     const maxVol=Math.max(...vols)||1;
     html+='<div class="prog-ex-card">';
-    html+='<div class="prog-ex-title"><span>'+day.muscle+'</span><span style="font-size:11px;color:var(--text-sec)">'+day.short+'</span></div>';
+    html+='<div class="prog-ex-title"><span>'+esc(day.muscle)+'</span><span style="font-size:11px;color:var(--text-sec)">'+esc(day.short)+'</span></div>';
     html+='<div class="vol-bar-wrap">';
     vols.forEach((v,i)=>{
       const h=Math.max(4,Math.round((v/maxVol)*56));
@@ -541,14 +511,14 @@ function renderProgress(){
   });
 
   DAYS.forEach(day=>{
-    html+='<div class="section-head" style="margin-top:24px">'+day.short+' — '+day.muscle+'</div>';
+    html+='<div class="section-head" style="margin-top:24px">'+esc(day.short)+' — '+esc(day.muscle)+'</div>';
     day.sections.forEach(sec=>{
       sec.exercises.forEach(ex=>{
         const pb=isPB(ex,week);
         const skipFlags=[];
         for(let w=1;w<=week;w++)skipFlags.push(isDaySkipped(w,day.id)||isExSkipped(w,day.id,ex.id));
         html+='<div class="prog-ex-card">';
-        html+='<div class="prog-ex-title"><span>'+ex.name+'</span>'+(pb?'<span class="prog-pb-tag">★ PB</span>':'')+'</div>';
+        html+='<div class="prog-ex-title"><span>'+esc(ex.name)+'</span>'+(pb?'<span class="prog-pb-tag">★ PB</span>':'')+'</div>';
 
         if(ex.bw){
           const dataPoints=[];
@@ -649,6 +619,128 @@ function renderBMI(){
   if(latest){const hEl=document.getElementById('bmi-height');if(hEl)hEl.value=latest.height;}
 }
 
+
+/* ── CUSTOMISE: days & exercises ── */
+const EQS=[['barbell','Barbell'],['dumbbell','Dumbbell'],['machine','Machine'],['cable','Cable'],['bodyweight','Bodyweight'],['other','Other']];
+INC.other=2;
+let _u=0;
+function uid(p){return p+Date.now().toString(36)+(_u++)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function gv(id){return document.getElementById(id).value}
+function curDay(){return DAYS.find(d=>d.id===dayId)}
+function openModal(html){
+  let m=document.getElementById('modal');
+  if(!m){m=document.createElement('div');m.id='modal';m.className='modal-bg';m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.appendChild(m)}
+  m.innerHTML='<div class="modal-card">'+html+'</div>';m.style.display='flex';
+}
+function closeModal(){const m=document.getElementById('modal');if(m)m.style.display='none'}
+
+/* Add day */
+function addDayModal(){
+  openModal('<h3>Add day</h3><label>Day name</label><input id="m-dname" placeholder="e.g. Upper Body"><label>Start from</label><select id="m-dfrom"><option value="">Blank day</option>'+DAYS.map(d=>'<option value="'+d.id+'">Copy of '+esc(d.short)+'</option>').join('')+'</select><div class="m-row"><button class="m-btn" onclick="closeModal()">Cancel</button><button class="m-btn primary" onclick="saveNewDay()">Add day</button></div>');
+}
+function saveNewDay(){
+  const name=gv('m-dname').trim();
+  if(!name){document.getElementById('m-dname').focus();return}
+  const from=DAYS.find(d=>d.id===gv('m-dfrom'));
+  const day={id:uid('day'),short:name,muscle:name,sections:[]};
+  if(from){day.sections=JSON.parse(JSON.stringify(from.sections));day.sections.forEach(s=>s.exercises.forEach(e=>{e.id=uid('ex')}))}
+  DAYS.push(day);dayId=day.id;persist();closeModal();render();
+}
+
+/* Edit / delete day */
+function editDayModal(){
+  const d=curDay();
+  let h='<h3>Edit day</h3><label>Tab name</label><input id="m-short" value="'+esc(d.short)+'"><label>Session title</label><input id="m-muscle" value="'+esc(d.muscle)+'">';
+  if(d.sections.length)h+='<label>Section names</label>'+d.sections.map((s,i)=>'<input class="m-sec" data-i="'+i+'" value="'+esc(s.name)+'">').join('');
+  h+='<div class="m-row"><button class="m-btn danger" onclick="deleteDay()">Delete day</button><button class="m-btn" onclick="closeModal()">Cancel</button><button class="m-btn primary" onclick="saveDay()">Save</button></div>';
+  openModal(h);
+}
+function saveDay(){
+  const d=curDay(),s=gv('m-short').trim(),m=gv('m-muscle').trim();
+  if(s)d.short=s;if(m)d.muscle=m;
+  document.querySelectorAll('.m-sec').forEach(i=>{const v=i.value.trim();if(v)d.sections[+i.dataset.i].name=v});
+  persist();closeModal();render();
+}
+function deleteDay(){
+  if(DAYS.length<2){alert('Keep at least one day.');return}
+  if(!confirm('Delete this day and its exercises? Logged weights stay saved but the day will no longer show.'))return;
+  DAYS=DAYS.filter(x=>x.id!==dayId);dayId=DAYS[0].id;persist();closeModal();render();
+}
+
+/* Add / edit exercise */
+function exModal(exId){
+  const day=curDay(),ex=exId?findEx(exId):null;
+  const reps=ex?ex.repsArr:[8,8,8];
+  const secIdx=ex?day.sections.findIndex(s=>s.exercises.some(e=>e.id===ex.id)):(day.sections.length-1);
+  let h='<h3>'+(ex?'Edit exercise':'Add exercise')+'</h3><input type="hidden" id="m-exid" value="'+(ex?ex.id:'')+'">';
+  h+='<label>Name</label><input id="m-name" value="'+esc(ex?ex.name:'')+'" placeholder="e.g. Incline Dumbbell Press">';
+  h+='<label>Equipment</label><select id="m-eq" onchange="eqChanged()">'+EQS.map(e=>'<option value="'+e[0]+'"'+((ex?ex.eq:'dumbbell')===e[0]?' selected':'')+'>'+e[1]+'</option>').join('')+'</select>';
+  h+='<label>Sets</label><input id="m-sets" type="number" inputmode="numeric" min="1" max="12" value="'+reps.length+'" oninput="buildRepInputs()">';
+  h+='<label>Target reps for each set</label><div id="m-reps" class="m-reps"></div>';
+  h+='<div id="m-wt"><label>Starting weight (kg, optional)</label><input id="m-base" type="number" inputmode="decimal" step="0.5" min="0" value="'+(ex&&ex.base?ex.base:'')+'" placeholder="0"><label>Increase every 2 weeks (kg)</label><input id="m-inc" type="number" inputmode="decimal" step="0.5" min="0" value="'+(ex&&ex.inc!=null?ex.inc:'')+'"></div>';
+  h+='<label>Rest</label><input id="m-rest" value="'+esc(ex?ex.rest:'1–2 min')+'">';
+  h+='<label>Note (optional)</label><input id="m-note" value="'+esc(ex&&ex.note||'')+'">';
+  h+='<label>Section</label><select id="m-sec" onchange="secChanged()">'+day.sections.map((s,i)=>'<option value="'+i+'"'+(i===secIdx?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'<option value="__new"'+(secIdx<0?' selected':'')+'>＋ New section…</option></select>';
+  h+='<input id="m-newsec" placeholder="New section name" value="'+(day.sections.length?'':'Exercises')+'">';
+  h+='<div class="m-row">'+(ex?'<button class="m-btn danger" onclick="deleteEx(\''+ex.id+'\')">Delete</button>':'')+'<button class="m-btn" onclick="closeModal()">Cancel</button><button class="m-btn primary" onclick="saveEx()">Save</button></div>';
+  openModal(h);buildRepInputs(reps);eqChanged();secChanged();
+}
+function buildRepInputs(init){
+  const wrap=document.getElementById('m-reps');
+  const old=[...wrap.querySelectorAll('.m-rep')].map(i=>i.value);
+  const n=Math.min(12,Math.max(1,parseInt(gv('m-sets'))||1));
+  const vals=init||old;let html='';
+  for(let i=0;i<n;i++){const v=vals[i]!=null?vals[i]:(vals.length?vals[vals.length-1]:8);html+='<input class="m-rep" type="number" inputmode="numeric" min="0" value="'+v+'">'}
+  wrap.innerHTML=html;
+}
+function eqChanged(){
+  const eq=gv('m-eq');
+  document.getElementById('m-wt').style.display=eq==='bodyweight'?'none':'block';
+  document.getElementById('m-inc').placeholder='default '+(INC[eq]||0)+' kg';
+}
+function secChanged(){document.getElementById('m-newsec').style.display=gv('m-sec')==='__new'?'block':'none'}
+function resizeSaved(id,n){
+  for(const w in saved){
+    const s=saved[w]&&saved[w][id];if(!s)continue;
+    ['weights','reps'].forEach(k=>{const a=s[k];if(!a)return;while(a.length<n)a.push(a.length?a[a.length-1]:0);a.length=n});
+  }
+}
+function saveEx(){
+  const day=curDay(),id=gv('m-exid'),name=gv('m-name').trim();
+  if(!name){document.getElementById('m-name').focus();return}
+  const eq=gv('m-eq');
+  const repsArr=[...document.querySelectorAll('.m-rep')].map(i=>Math.max(0,parseInt(i.value)||0));
+  if(!repsArr.length)return;
+  const incV=gv('m-inc').trim();
+  const data={name,eq,bw:eq==='bodyweight',sets:repsArr.length,repsArr,base:parseFloat(gv('m-base'))||0,rest:gv('m-rest').trim()||'1–2 min',note:gv('m-note').trim(),inc:incV===''?undefined:Math.max(0,parseFloat(incV)||0)};
+  const sv=gv('m-sec');let target;
+  if(sv==='__new'){target={name:gv('m-newsec').trim()||'Exercises',exercises:[]};day.sections.push(target)}
+  else target=day.sections[+sv];
+  if(id){
+    const ex=findEx(id),home=day.sections.find(s=>s.exercises.includes(ex));
+    Object.assign(ex,data);resizeSaved(id,repsArr.length);
+    if(home!==target){home.exercises=home.exercises.filter(e=>e!==ex);target.exercises.push(ex)}
+  }else{
+    target.exercises.push(Object.assign({id:uid('ex')},data));
+  }
+  day.sections=day.sections.filter(s=>s.exercises.length);
+  persist();closeModal();render();
+}
+function deleteEx(id){
+  if(!confirm('Delete this exercise? Its logged weights will be removed from view.'))return;
+  const day=curDay();
+  day.sections.forEach(s=>{s.exercises=s.exercises.filter(e=>e.id!==id)});
+  day.sections=day.sections.filter(s=>s.exercises.length);
+  persist();closeModal();render();
+}
+function moveEx(id,dir){
+  for(const s of curDay().sections){
+    const i=s.exercises.findIndex(e=>e.id===id);if(i<0)continue;
+    const j=i+dir;if(j<0||j>=s.exercises.length)return;
+    [s.exercises[i],s.exercises[j]]=[s.exercises[j],s.exercises[i]];persist();render();return;
+  }
+}
 
 load();render();
 </script>
